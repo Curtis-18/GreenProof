@@ -2,7 +2,7 @@ import { createAction, getGroupByCode } from "@/lib/store";
 import { MAX_PHOTO_BYTES, MAX_QUANTITY } from "@/lib/scoring/config";
 import { normalizePhoto, recordHash, scoreSubmission } from "@/lib/scoring";
 import { savePhoto } from "@/lib/scoring/uploads";
-import { ACTION_TYPES } from "@/lib/types";
+import { ACTION_TYPES, WHOLE_NUMBER_TYPES } from "@/lib/types";
 import type { ActionType } from "@/lib/types";
 
 const fail = (status: number, error: string) => Response.json({ error }, { status });
@@ -45,6 +45,9 @@ export async function POST(request: Request) {
   const quantity = Number(field(form, "quantity"));
   if (!Number.isFinite(quantity) || quantity <= 0 || quantity > MAX_QUANTITY) {
     return fail(400, `The quantity must be a number above 0 and at most ${MAX_QUANTITY}.`);
+  }
+  if (WHOLE_NUMBER_TYPES.includes(actionType as ActionType) && !Number.isInteger(quantity)) {
+    return fail(400, `The quantity for "${actionType}" must be a whole number.`);
   }
 
   const latitude = coordinate(field(form, "latitude", "lat"), 90);

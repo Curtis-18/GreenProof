@@ -3,8 +3,8 @@ import type { BlockObjectRequest, RichTextItemRequest } from "@notionhq/client";
 import { AUTO_VERIFY_THRESHOLD, VENUE_RADIUS_KM, WEIGHTS } from "./scoring/config.ts";
 import { readPhoto } from "./scoring/uploads.ts";
 import { getFactor, getGroupByCode, listActions } from "./store/index.ts";
-import { CYCLING_FACTOR_NAME, VERIFIED_STATUSES } from "./types.ts";
-import type { Action, EmissionFactor, Group } from "./types.ts";
+import { ACTION_TYPES, CYCLING_FACTOR_NAME, VERIFIED_STATUSES } from "./types.ts";
+import type { Action, ActionType, EmissionFactor, Group } from "./types.ts";
 
 // M5: builds a funder report page in Notion for one group from its verified actions.
 // Photos are uploaded into Notion, so the report does not depend on the laptop or the tunnel.
@@ -47,8 +47,19 @@ const bullet = (...rich: RichTextItemRequest[]): BlockObjectRequest => ({ bullet
 const number = (n: number, digits = 1) => n.toLocaleString("en-GB", { maximumFractionDigits: digits });
 const plural = (n: number, one: string, many: string) => `${number(n)} ${n === 1 ? one : many}`;
 
-export const quantityText = (action: Pick<Action, "actionType" | "quantity">) =>
-  action.actionType === "Tree planted" ? plural(action.quantity, "tree", "trees") : `${number(action.quantity)} km`;
+const QUANTITY: Record<ActionType, (n: number) => string> = {
+  "Tree planted": (n) => plural(n, "tree", "trees"),
+  "Cycled to TechX": (n) => `${number(n)} km`,
+  "Plastic collected": (n) => plural(n, "plastic item", "plastic items"),
+};
+
+const TOTAL: Record<ActionType, (n: number) => string> = {
+  "Tree planted": (n) => plural(n, "tree planted", "trees planted"),
+  "Cycled to TechX": (n) => `${number(n)} km cycled`,
+  "Plastic collected": (n) => plural(n, "plastic item collected", "plastic items collected"),
+};
+
+export const quantityText = (action: Pick<Action, "actionType" | "quantity">) => QUANTITY[action.actionType](action.quantity);
 
 const kampala = (date: Date, options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Kampala", ...options }).format(date);
@@ -118,8 +129,11 @@ const photoGrid = (actions: Action[], photos: ReadonlyMap<string, string>): Bloc
 };
 
 export const reportBlocks = ({ group, actions, factor, generatedAt, photos }: ReportInput): BlockObjectRequest[] => {
-  const trees = actions.filter((a) => a.actionType === "Tree planted").reduce((n, a) => n + a.quantity, 0);
-  const km = actions.filter((a) => a.actionType === "Cycled to TechX").reduce((n, a) => n + a.quantity, 0);
+  // One total per action type the group has verified, e.g. "3 trees planted".
+  const totals = ACTION_TYPES.flatMap((type) => {
+    const sum = actions.filter((a) => a.actionType === type).reduce((n, a) => n + a.quantity, 0);
+    return sum > 0 ? [t("   ·   "), t(TOTAL[type](sum), { bold: true })] : [];
+  });
   const kg = actions.reduce((n, a) => n + a.emissionsAvoidedKg, 0);
   const when = kampala(generatedAt, { dateStyle: "long", timeStyle: "short" });
 
@@ -137,10 +151,7 @@ export const reportBlocks = ({ group, actions, factor, generatedAt, photos }: Re
         color: "green_background",
         rich_text: [
           t(plural(actions.length, "verified action", "verified actions"), { bold: true }),
-          t("   ·   "),
-          t(plural(trees, "tree planted", "trees planted"), { bold: true }),
-          t("   ·   "),
-          t(`${number(km)} km cycled`, { bold: true }),
+          ...totals,
           t("   ·   "),
           t(`${number(kg, 2)} kg CO2e avoided`, { bold: true }),
         ],
@@ -165,7 +176,7 @@ export const reportBlocks = ({ group, actions, factor, generatedAt, photos }: Re
         ...(factor.sourceYear ? [t(` (${factor.sourceYear})`)] : []),
       ),
       { quote: { rich_text: [t(factor.assumption || "No assumption is recorded for this factor.")] } },
-      paragraph(t("Only cycling trips carry an emission factor; trees are reported as a count.", { color: "gray" })),
+      paragraph(t("Only cycling trips carry an emission factor; trees and plastic are reported as counts.", { color: "gray" })),
     );
   } else {
     blocks.push(paragraph(t("No emission factor is set, so no CO2e is claimed.", { italic: true })));
@@ -179,7 +190,7 @@ export const reportBlocks = ({ group, actions, factor, generatedAt, photos }: Re
     bullet(
       t(
         `The phone's GPS at the moment of the photo counts for ${Math.round(WEIGHTS.location * 100)} %: ` +
-          `inside Uganda for trees, within ${VENUE_RADIUS_KM} km of the venue for cycling.`,
+          `inside Uganda for trees and plastic, within ${VENUE_RADIUS_KM} km of the venue for cycling.`,
       ),
     ),
     bullet(

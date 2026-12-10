@@ -2,7 +2,7 @@ import { CYCLING_FACTOR_NAME, VERIFIED_STATUSES } from "../types.ts";
 import type { Action, EmissionFactor, Group, Stats } from "../types.ts";
 import type { Store } from "./index.ts";
 
-type MockGroup = Omit<Group, "verifiedActions" | "treesVerified" | "kgCo2eAvoided">;
+type MockGroup = Omit<Group, "verifiedActions" | "treesVerified" | "plasticCollected" | "kgCo2eAvoided">;
 
 interface MockData {
   groups: MockGroup[];
@@ -41,6 +41,7 @@ const withTotals = (group: MockGroup): Group => {
     ...group,
     verifiedActions: mine.length,
     treesVerified: mine.filter((a) => a.actionType === "Tree planted").reduce((n, a) => n + a.quantity, 0),
+    plasticCollected: mine.filter((a) => a.actionType === "Plastic collected").reduce((n, a) => n + a.quantity, 0),
     kgCo2eAvoided: mine.reduce((n, a) => n + a.emissionsAvoidedKg, 0),
   };
 };
@@ -76,20 +77,22 @@ export const mockStore: Store = {
   async getStats(): Promise<Stats> {
     const d = data();
     const groups = d.groups.map(withTotals);
-    const sum = (key: "verifiedActions" | "treesVerified" | "kgCo2eAvoided") =>
+    const sum = (key: "verifiedActions" | "treesVerified" | "plasticCollected" | "kgCo2eAvoided") =>
       groups.reduce((n, x) => n + x[key], 0);
     return {
       totals: {
         verifiedActions: sum("verifiedActions"),
         treesVerified: sum("treesVerified"),
+        plasticCollected: sum("plasticCollected"),
         kgCo2eAvoided: sum("kgCo2eAvoided"),
       },
       leaderboard: groups
-        .map(({ id, name, verifiedActions, treesVerified, kgCo2eAvoided }) => ({
+        .map(({ id, name, verifiedActions, treesVerified, plasticCollected, kgCo2eAvoided }) => ({
           groupId: id,
           name,
           verifiedActions,
           treesVerified,
+          plasticCollected,
           kgCo2eAvoided,
         }))
         .sort((a, b) => b.verifiedActions - a.verifiedActions),

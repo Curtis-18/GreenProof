@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { MAX_QUANTITY } from "@/lib/scoring/config";
-import { ACTION_TYPES } from "@/lib/types";
+import { ACTION_TYPES, WHOLE_NUMBER_TYPES } from "@/lib/types";
 import type { ActionType, Status } from "@/lib/types";
 import Camera from "./camera";
 import type { Captured } from "./camera";
@@ -32,9 +32,28 @@ interface Result {
   venueCheckIn: boolean;
 }
 
-const ACTION_LABELS: Record<ActionType, { icon: string; quantity: string; unit: string }> = {
-  "Tree planted": { icon: "🌱", quantity: "How many trees did you plant?", unit: "trees" },
-  "Cycled to TechX": { icon: "🚲", quantity: "How many kilometres did you cycle?", unit: "km" },
+const ACTION_LABELS: Record<ActionType, { icon: string; quantity: string; one: string; unit: string; photo: string }> = {
+  "Tree planted": {
+    icon: "🌱",
+    quantity: "How many trees did you plant?",
+    one: "tree",
+    unit: "trees",
+    photo: "Photograph the tree",
+  },
+  "Cycled to TechX": {
+    icon: "🚲",
+    quantity: "How many kilometres did you cycle?",
+    one: "km",
+    unit: "km",
+    photo: "Photograph your bicycle",
+  },
+  "Plastic collected": {
+    icon: "♻️",
+    quantity: "How many plastic bottles or bags did you collect?",
+    one: "item",
+    unit: "items",
+    photo: "Photograph the plastic you collected",
+  },
 };
 
 const button =
@@ -79,7 +98,9 @@ const quantityError = (raw: string, actionType: ActionType) => {
   const n = Number(raw);
   if (raw.trim() === "" || !Number.isFinite(n) || n <= 0) return "Enter a number above 0.";
   if (n > MAX_QUANTITY) return `Enter ${MAX_QUANTITY} or less.`;
-  if (actionType === "Tree planted" && !Number.isInteger(n)) return "Enter a whole number of trees.";
+  if (WHOLE_NUMBER_TYPES.includes(actionType) && !Number.isInteger(n)) {
+    return `Enter a whole number of ${ACTION_LABELS[actionType].unit}.`;
+  }
   return null;
 };
 
@@ -191,7 +212,7 @@ export default function SubmitFlow({ venueToken }: { venueToken: string | null }
 
   const qtyError = quantityError(quantity, actionType);
   const labels = ACTION_LABELS[actionType];
-  const unit = actionType === "Tree planted" && Number(quantity) === 1 ? "tree" : labels.unit;
+  const unit = Number(quantity) === 1 ? labels.one : labels.unit;
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 p-4 pb-10">
@@ -271,7 +292,7 @@ export default function SubmitFlow({ venueToken }: { venueToken: string | null }
                 id="quantity"
                 value={quantity}
                 onChange={(e) => setQuantity(e.target.value.replace(",", "."))}
-                inputMode={actionType === "Tree planted" ? "numeric" : "decimal"}
+                inputMode={WHOLE_NUMBER_TYPES.includes(actionType) ? "numeric" : "decimal"}
                 className="min-h-16 w-full rounded-2xl border-2 border-zinc-300 bg-white px-4 pr-16 text-center text-2xl font-semibold tabular-nums text-zinc-900 focus:border-emerald-700 focus:outline-none"
               />
               <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-lg text-zinc-500">
@@ -299,7 +320,7 @@ export default function SubmitFlow({ venueToken }: { venueToken: string | null }
             </button>
           </p>
           <h1 className="text-2xl font-semibold text-zinc-900">
-            {photo ? "Send this photo?" : actionType === "Tree planted" ? "Photograph the tree" : "Photograph your bicycle"}
+            {photo ? "Send this photo?" : labels.photo}
           </h1>
 
           {!photo && <Camera onCapture={setPhoto} />}

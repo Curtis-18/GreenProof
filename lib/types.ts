@@ -1,5 +1,8 @@
-export const ACTION_TYPES = ["Tree planted", "Cycled to TechX"] as const;
+export const ACTION_TYPES = ["Tree planted", "Cycled to TechX", "Plastic collected"] as const;
 export type ActionType = (typeof ACTION_TYPES)[number];
+
+// Actions counted in whole units (trees, plastic items). Cycling is in km and may have decimals.
+export const WHOLE_NUMBER_TYPES: readonly ActionType[] = ["Tree planted", "Plastic collected"];
 
 export const STATUSES = ["Auto-verified", "Needs review", "Approved", "Rejected"] as const;
 export type Status = (typeof STATUSES)[number];
@@ -17,6 +20,7 @@ export interface Group {
   district: string;
   verifiedActions: number;
   treesVerified: number;
+  plasticCollected: number;
   kgCo2eAvoided: number;
   reportUrl: string | null;
 }
@@ -59,6 +63,7 @@ export interface LeaderboardRow {
   name: string;
   verifiedActions: number;
   treesVerified: number;
+  plasticCollected: number;
   kgCo2eAvoided: number;
 }
 
@@ -71,7 +76,7 @@ export interface MapPoint {
 }
 
 export interface Stats {
-  totals: { verifiedActions: number; treesVerified: number; kgCo2eAvoided: number };
+  totals: { verifiedActions: number; treesVerified: number; plasticCollected: number; kgCo2eAvoided: number };
   leaderboard: LeaderboardRow[];
   mapPoints: MapPoint[];
   factor: EmissionFactor | null;

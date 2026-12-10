@@ -68,9 +68,10 @@ export default function Home() {
         </div>
       </header>
 
-      <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Counter label="Verified actions" value={stats && whole.format(stats.totals.verifiedActions)} />
         <Counter label="Trees verified" value={stats && whole.format(stats.totals.treesVerified)} />
+        <Counter label="Plastic items collected" value={stats && whole.format(stats.totals.plasticCollected)} />
         <Counter label="kg CO2e avoided" value={stats && oneDecimal.format(stats.totals.kgCo2eAvoided)}>
           {factor && (
             <p className="mt-3 text-xs leading-relaxed text-zinc-600">
@@ -114,7 +115,8 @@ export default function Home() {
                 <div className="min-w-0 flex-1">
                   <div className="truncate font-medium text-zinc-900">{row.name}</div>
                   <div className="text-sm text-zinc-600">
-                    {whole.format(row.treesVerified)} trees · {oneDecimal.format(row.kgCo2eAvoided)} kg CO2e
+                    {whole.format(row.treesVerified)} trees · {whole.format(row.plasticCollected)} plastic ·{" "}
+                    {oneDecimal.format(row.kgCo2eAvoided)} kg CO2e
                   </div>
                 </div>
                 <div className="text-right">

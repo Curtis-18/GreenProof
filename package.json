@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --env-file-if-exists=.env.local --test \"lib/**/*.test.ts\"",
+    "test": "node --env-file-if-exists=.env.local --test \"lib/**/*.test.ts\" \"importers/**/*.test.ts\"",
     "qr": "node --env-file=.env.local scripts/qr.mjs",
     "seed": "node --env-file=.env.local scripts/seed.mjs",
     "report": "node scripts/report.mjs",

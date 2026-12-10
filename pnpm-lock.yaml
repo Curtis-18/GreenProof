@@ -166,6 +166,9 @@ importers:
 
   .:
     dependencies:
+      '@notionhq/client':
+        specifier: 5.34.0
+        version: 5.34.0
       next:
         specifier: 16.4.6
         version: 16.4.6(@babel/core@7.29.17(supports-color@7.2.0))(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -595,6 +598,10 @@ packages:
   '@nolyfill/is-core-module@1.0.39':
     resolution: {integrity: sha512-nn5ozdjYQpUCZlWGuxcJY/KpxkWQs4DcbMCmKojjyrYDEAGy4Ce19NN4v5MduafTwJlbKc99UA8YhSVqq9yPZA==}
     engines: {node: '>=12.4.0'}
+
+  '@notionhq/client@5.34.0':
+    resolution: {integrity: sha512-kNDZ6QAW13Lh0i44O5HKA4IqJR78zt/aQy/hf+8qlkPyeiHqVdEiLyxLbeyycCONZYH7swNxqDx8h7xwtToNaQ==}
+    engines: {node: '>=22'}
 
   '@rtsao/scc@1.1.0':
     resolution: {integrity: sha512-zt6OdqaDoOnJ1ZYsCYGt9YmWzDXl4vQdKTyJev62gFhRGKdx7mcT54V9KIjg+d2wi9EXsPvAPKe7i7WjfVWB8g==}
@@ -2495,6 +2502,8 @@ snapshots:
       fastq: 1.20.3
 
   '@nolyfill/is-core-module@1.0.39': {}
+
+  '@notionhq/client@5.34.0': {}
 
   '@rtsao/scc@1.1.0': {}
 

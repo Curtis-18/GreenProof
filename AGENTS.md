@@ -17,3 +17,5 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Tests use the built-in Node test runner; name them `*.test.ts`.
 - Secrets live in `.env.local` only. Never commit them or paste them into pull requests.
 - Branches are named after the ticket (`m1-submit-api`, `c3-notion-store`); pull request titles start with the ticket number.
+- Notion API version is `2026-12-01`. Queries return only the title unless `filter_properties` names the properties wanted (see `FIELDS` in `lib/store/notion.ts`). Rows are queried and created with data source IDs (`NOTION_*_DS`), not database IDs.
+- `STORE=notion pnpm test` writes real rows to the Actions database with the AI reason "Store test action". Move them to the trash afterwards.

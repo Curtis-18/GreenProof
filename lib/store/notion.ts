@@ -1,5 +1,6 @@
 import { Client, collectPaginatedAPI, isFullPage } from "@notionhq/client";
 import type { PageObjectResponse, QueryDataSourceParameters } from "@notionhq/client";
+import { readPhoto } from "../scoring/uploads.ts";
 import { CYCLING_FACTOR_NAME, VERIFIED_STATUSES } from "../types.ts";
 import type { Action, ActionType, EmissionFactor, Group, GroupType, Stats, Status } from "../types.ts";
 import type { Store } from "./index.ts";
@@ -123,6 +124,29 @@ const toFactor = ({ id, properties: p }: PageObjectResponse): EmissionFactor => 
 const rich = (content: string) => [{ text: { content: content.slice(0, 2000) } }];
 const absolute = (path: string) => (path.startsWith("/") ? `${process.env.PUBLIC_BASE_URL ?? ""}${path}` : path);
 
+const LOCAL_PHOTO = /^\/api\/actions\/photos\/([^/?#]+)$/;
+
+// Photos taken through the app are uploaded into Notion, so reviewers see them inline and they do not
+// depend on the laptop or the tunnel. Anything else, or a failed upload, is linked as an external URL.
+const photoFiles = async (photoUrl: string) => {
+  if (!photoUrl) return [];
+  const name = LOCAL_PHOTO.exec(photoUrl)?.[1];
+  const bytes = name ? await readPhoto(name) : null;
+  if (name && bytes) {
+    try {
+      const upload = await notion().fileUploads.create({ mode: "single_part", filename: name, content_type: "image/jpeg" });
+      await notion().fileUploads.send({
+        file_upload_id: upload.id,
+        file: { filename: name, data: new Blob([new Uint8Array(bytes)], { type: "image/jpeg" }) },
+      });
+      return [{ name: "Photo", type: "file_upload" as const, file_upload: { id: upload.id } }];
+    } catch (error) {
+      console.error(`Photo upload to Notion failed, linking it instead: ${error instanceof Error ? error.message : error}`);
+    }
+  }
+  return [{ name: "Photo", type: "external" as const, external: { url: absolute(photoUrl) } }];
+};
+
 // Action IDs are assigned by reading the highest existing one, so creations run one at a time.
 let queue: Promise<unknown> = Promise.resolve();
 const inTurn = <T>(fn: () => Promise<T>): Promise<T> => {
@@ -147,8 +171,10 @@ export const notionStore: Store = {
     return page ? toGroup(page) : null;
   },
 
-  createAction: (action) =>
-    inTurn(async () => {
+  // The photo goes up before the action takes its turn, so uploads do not hold up the numbering queue.
+  createAction: async (action) => {
+    const files = await photoFiles(action.photoUrl);
+    return inTurn(async () => {
       const factor = action.actionType === "Cycled to TechX" ? await notionStore.getFactor(CYCLING_FACTOR_NAME) : null;
       const page = await notion().pages.create({
         parent: { type: "data_source_id", data_source_id: env("NOTION_ACTIONS_DS") },
@@ -157,7 +183,7 @@ export const notionStore: Store = {
           Group: { relation: [{ id: action.groupId }] },
           "Action type": { select: { name: action.actionType } },
           Quantity: { number: action.quantity },
-          Photo: { files: action.photoUrl ? [{ name: "Photo", external: { url: absolute(action.photoUrl) } }] : [] },
+          Photo: { files },
           Latitude: { number: action.latitude },
           Longitude: { number: action.longitude },
           "Captured at": { date: { start: action.capturedAt } },
@@ -174,7 +200,8 @@ export const notionStore: Store = {
       const created = await notionStore.getAction(page.id);
       if (!created) throw new Error(`Action ${page.id} was created but could not be read back`);
       return created;
-    }),
+    });
+  },
 
   async getAction(id) {
     try {

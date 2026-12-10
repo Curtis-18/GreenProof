@@ -10,16 +10,20 @@
     "test": "node --env-file-if-exists=.env.local --test \"lib/**/*.test.ts\""
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.18.0",
     "@notionhq/client": "5.34.0",
     "leaflet": "1.9.4",
     "next": "16.4.6",
+    "pg": "8.23.1",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "sharp": "0.35.6"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
     "@types/leaflet": "1.9.21",
     "@types/node": "^20",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",

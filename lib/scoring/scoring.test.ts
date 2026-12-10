@@ -9,7 +9,7 @@ import { findDuplicate, recordHash } from "./duplicates.ts";
 import { distanceKm, locationScore } from "./location.ts";
 import { hammingDistance, normalizePhoto, phash } from "./photo.ts";
 import { readPhoto, savePhoto } from "./uploads.ts";
-import { checkPhoto, parsePhotoCheck, visionProvider } from "./vision.ts";
+import { checkPhoto, parsePhotoCheck, visionModels, visionProvider } from "./vision.ts";
 
 const KAMPALA = { latitude: 0.3476, longitude: 32.5825 };
 const COCIS = { latitude: 0.33142, longitude: 32.57064 };
@@ -160,6 +160,46 @@ test("VISION_MODEL picks the provider", () => {
   assert.equal(visionProvider("claude-opus-5-5").name, "Claude");
   assert.equal(visionProvider("gemini-2.5-flash").name, "Gemini");
   assert.equal(visionProvider("gpt-5").name, "OpenAI");
+});
+
+test("VISION_MODEL can list fallback models", () => {
+  assert.deepEqual(visionModels("gemini-3.5-flash, gemini-flash-latest"), ["gemini-3.5-flash", "gemini-flash-latest"]);
+  assert.deepEqual(visionModels(""), ["claude-opus-5-5"]);
+  const saved = process.env.VISION_MODEL;
+  delete process.env.VISION_MODEL;
+  try {
+    assert.deepEqual(visionModels(), ["claude-opus-5-5"]);
+  } finally {
+    if (saved !== undefined) process.env.VISION_MODEL = saved;
+  }
+});
+
+test("an overloaded model falls through to the next one", async () => {
+  const saved = { key: process.env.VISION_API_KEY, model: process.env.VISION_MODEL, fetch: globalThis.fetch };
+  const asked: string[] = [];
+  process.env.VISION_API_KEY = "test-key";
+  process.env.VISION_MODEL = "gemini-busy,gemini-free";
+  globalThis.fetch = (async (url: string | URL) => {
+    const model = /models\/([^:]+):/.exec(String(url))?.[1] ?? "";
+    asked.push(model);
+    if (model === "gemini-busy") return new Response('{"error":{"code":503}}', { status: 503 });
+    const text = JSON.stringify({ score: 0.9, reason: "A seedling in fresh soil." });
+    return Response.json({ candidates: [{ content: { parts: [{ text }] } }] });
+  }) as typeof fetch;
+  const silence = console.error;
+  console.error = () => {};
+  try {
+    const result = await checkPhoto(Buffer.from("jpeg"), "Tree planted");
+    assert.deepEqual(asked, ["gemini-busy", "gemini-free"]);
+    assert.deepEqual(result, { score: 0.9, reason: "A seedling in fresh soil." });
+  } finally {
+    console.error = silence;
+    globalThis.fetch = saved.fetch;
+    for (const [name, value] of [["VISION_API_KEY", saved.key], ["VISION_MODEL", saved.model]] as const) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+  }
 });
 
 test("without a vision key the photo check scores 0 and says why", async () => {

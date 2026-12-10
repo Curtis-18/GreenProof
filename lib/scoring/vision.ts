@@ -100,6 +100,8 @@ const askGemini: Ask = async ({ image, prompt, model, apiKey, signal }) => {
     body: JSON.stringify({
       contents: [{ role: "user", parts: [{ inline_data: { mime_type: "image/jpeg", data: image } }, { text: prompt }] }],
       generationConfig: {
+        // A yes/no photo check needs little reasoning; default thinking took ~10 s on gemini-3.5-flash.
+        thinkingConfig: { thinkingLevel: "low" },
         responseMimeType: "application/json",
         responseSchema: {
           type: "OBJECT",
@@ -121,23 +123,36 @@ export const visionProvider = (model: string): { name: string; ask: Ask } => {
   return { name: "Claude", ask: askClaude };
 };
 
-// Never throws. Without a key, or on any failure, the score is 0, which sends the action to a reviewer.
+// VISION_MODEL may list several models, comma-separated. They are tried in order until one answers.
+export const visionModels = (setting = process.env.VISION_MODEL) => {
+  const models = (setting ?? "").split(",").map((m) => m.trim()).filter(Boolean);
+  return models.length > 0 ? models : ["claude-opus-5-5"];
+};
+
+const MIN_ATTEMPT_MS = 1_500; // no point starting a model with less time than this left
+
+const brief = (error: unknown) =>
+  (error instanceof Error ? `${error.name}: ${error.message}` : String(error)).replace(/\s+/g, " ").slice(0, 200);
+
+// Never throws. Without a key, or when every model fails within VISION_TIMEOUT_MS, the score is 0,
+// which sends the action to a reviewer.
 export const checkPhoto = async (jpeg: Buffer, actionType: ActionType): Promise<PhotoCheck> => {
   const apiKey = process.env.VISION_API_KEY;
-  const model = process.env.VISION_MODEL || "claude-opus-5-5";
   if (!apiKey) return { score: 0, reason: "No photo check is configured yet, so a reviewer will look at this photo." };
-  const { name, ask } = visionProvider(model);
-  try {
-    const reply = await ask({
-      image: jpeg.toString("base64"),
-      prompt: photoPrompt(actionType),
-      model,
-      apiKey,
-      signal: AbortSignal.timeout(VISION_TIMEOUT_MS),
-    });
-    return parsePhotoCheck(reply);
-  } catch (error) {
-    console.error(`Photo check with ${name} (${model}) failed:`, error);
-    return { score: 0, reason: "The photo check could not run, so a reviewer will look at this photo." };
+
+  const image = jpeg.toString("base64");
+  const prompt = photoPrompt(actionType);
+  const deadline = Date.now() + VISION_TIMEOUT_MS;
+  for (const model of visionModels()) {
+    const remaining = deadline - Date.now();
+    if (remaining < MIN_ATTEMPT_MS) break;
+    const { name, ask } = visionProvider(model);
+    try {
+      const reply = await ask({ image, prompt, model, apiKey, signal: AbortSignal.timeout(remaining) });
+      return parsePhotoCheck(reply);
+    } catch (error) {
+      console.error(`Photo check with ${name} (${model}) failed: ${brief(error)}`);
+    }
   }
+  return { score: 0, reason: "The photo check could not run, so a reviewer will look at this photo." };
 };

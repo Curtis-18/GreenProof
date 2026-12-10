@@ -1,4 +1,6 @@
+import { after } from "next/server";
 import { readWebhook } from "@/lib/notion-webhook";
+import { startIfNew } from "@/lib/onboarding";
 import { clearStatsCache } from "@/lib/stats-cache";
 
 export async function POST(request: Request) {
@@ -23,6 +25,15 @@ export async function POST(request: Request) {
 
     case "event":
       if (outcome.refreshStats) clearStatsCache();
+      // A partner added to New partners in Notion starts its Devin session by itself.
+      if ((outcome.type === "page.created" || outcome.type === "page.properties_updated") && outcome.entityId) {
+        const pageId = outcome.entityId;
+        after(() =>
+          startIfNew(pageId)
+            .then((r) => r && console.log(`Onboarding ${r.partner}: Devin session started from Notion, ${r.sessionUrl}`))
+            .catch((error) => console.error("Onboarding from the webhook failed:", error)),
+        );
+      }
       console.log(
         `Notion ${outcome.type} for ${outcome.entityId ?? "unknown entity"}` +
           (outcome.refreshStats ? ", stats cache cleared" : ""),

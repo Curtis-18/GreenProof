@@ -30,6 +30,20 @@ test("the importer prompt carries the partner, the whole sample and the rules", 
   assert.ok(prompt.length < 30_000, "Devin's prompt limit");
 });
 
+test("the prompt saves the sample under its own name and asks Devin to call back", () => {
+  const base = { partner: { name: "Kawempe Schools", description: "" }, sample: "a;b\n1;2\n", repo: "o/r" };
+  const prompt = importerPrompt({
+    ...base,
+    sampleName: "kawempe schools.csv",
+    callbackUrl: "https://example.org/api/onboarding",
+    pageId: "page-1",
+  });
+  assert.match(prompt, /samples\/kawempe-schools\.csv/);
+  assert.match(prompt, /comma or a semicolon/);
+  assert.match(prompt, /curl -s -X POST https:\/\/example\.org\/api\/onboarding .*"pageId":"page-1"/);
+  assert.doesNotMatch(importerPrompt({ ...base, sampleName: "x.csv" }), /curl/);
+});
+
 test("session links and IDs convert both ways", () => {
   assert.equal(sessionUrl("devin-abc123"), "https://app.devin.ai/sessions/abc123");
   assert.equal(sessionIdFromUrl("https://app.devin.ai/sessions/abc123"), "devin-abc123");

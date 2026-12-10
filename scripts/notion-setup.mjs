@@ -91,7 +91,7 @@ const groups = await createDb("groups", "Groups", {
 
 const actions = await createDb("actions", "Actions", {
   "Action ID": { title: {} },
-  "Action type": select("Tree planted", "Cycled to TechX"),
+  "Action type": select("Tree planted", "Cycled to TechX", "Plastic collected"),
   Quantity: number,
   Photo: { files: {} },
   Latitude: number,
@@ -143,6 +143,11 @@ await addProps("actions-verified", actions.ds, {
       expression: 'if(prop("Counted") == 1 and prop("Action type") == "Tree planted", prop("Quantity"), 0)',
     },
   },
+  "Verified plastic": {
+    formula: {
+      expression: 'if(prop("Counted") == 1 and prop("Action type") == "Plastic collected", prop("Quantity"), 0)',
+    },
+  },
   "Verified kg": { formula: { expression: 'prop("Counted") * prop("Emissions avoided (kg CO2e)")' } },
 });
 
@@ -152,6 +157,7 @@ const rollup = (target, fn = "sum") => ({
 await addProps("groups-rollups", groups.ds, {
   "Verified actions": rollup("Counted"),
   "Trees verified": rollup("Verified trees"),
+  "Plastic collected": rollup("Verified plastic"),
   "kg CO2e avoided": rollup("Verified kg"),
 });
 await addProps("reviewers-rollup", reviewers.ds, {

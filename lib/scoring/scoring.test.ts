@@ -9,7 +9,7 @@ import { findDuplicate, recordHash } from "./duplicates.ts";
 import { distanceKm, locationScore } from "./location.ts";
 import { hammingDistance, normalizePhoto, phash } from "./photo.ts";
 import { readPhoto, savePhoto } from "./uploads.ts";
-import { checkPhoto, parsePhotoCheck, visionModels, visionProvider } from "./vision.ts";
+import { checkPhoto, parsePhotoCheck, photoPrompt, visionModels, visionProvider } from "./vision.ts";
 
 const KAMPALA = { latitude: 0.3476, longitude: 32.5825 };
 const COCIS = { latitude: 0.33142, longitude: 32.57064 };
@@ -65,6 +65,20 @@ test("location: inside Uganda scores 1, outside scores 0", () => {
   assert.equal(locationScore(KAMPALA, "Tree planted"), 1);
   assert.equal(locationScore(ENTEBBE, "Tree planted"), 1);
   assert.equal(locationScore(NAIROBI, "Tree planted"), 0);
+});
+
+test("plastic collected: anywhere in Uganda, auto-verified on a clear photo", () => {
+  assert.equal(locationScore(KAMPALA, "Plastic collected"), 1);
+  assert.equal(locationScore(NAIROBI, "Plastic collected"), 0);
+  const result = decide({
+    actionType: "Plastic collected",
+    aiScore: 0.9,
+    locationScore: locationScore(KAMPALA, "Plastic collected"),
+    duplicate: false,
+    venueCheckIn: false,
+  });
+  assert.equal(result.status, "Auto-verified");
+  assert.match(photoPrompt("Plastic collected"), /plastic waste such as bottles or bags/);
 });
 
 test("location: cycling must be within 2 km of either venue", () => {

@@ -11,6 +11,7 @@ const group: Group = {
   district: "Kampala",
   verifiedActions: 2,
   treesVerified: 3,
+  plasticCollected: 0,
   kgCo2eAvoided: 0.66,
   reportUrl: null,
 };
@@ -60,6 +61,8 @@ test("report title and quantities read naturally", () => {
   assert.equal(quantityText({ actionType: "Tree planted", quantity: 1 }), "1 tree");
   assert.equal(quantityText({ actionType: "Tree planted", quantity: 3 }), "3 trees");
   assert.equal(quantityText({ actionType: "Cycled to TechX", quantity: 4.5 }), "4.5 km");
+  assert.equal(quantityText({ actionType: "Plastic collected", quantity: 1 }), "1 plastic item");
+  assert.equal(quantityText({ actionType: "Plastic collected", quantity: 30 }), "30 plastic items");
 });
 
 test("report shows totals, one table row per action, photos, factor and method", () => {
@@ -83,6 +86,15 @@ test("report shows totals, one table row per action, photos, factor and method",
   assert.match(text, /Average car, per km/);
   assert.match(text, /Each trip would otherwise/);
   assert.match(text, /60 % of the score/);
+});
+
+test("totals list only the action types the group has verified", () => {
+  const plastic = action(3, { actionType: "Plastic collected", quantity: 30 });
+  const text = json(reportBlocks(input([plastic])));
+  assert.match(text, /"30 plastic items collected"/);
+  assert.doesNotMatch(text, /trees planted/);
+  assert.doesNotMatch(text, /km cycled/);
+  assert.match(text, /"0 kg CO2e avoided"/);
 });
 
 test("a short last photo row is padded to keep the columns even", () => {

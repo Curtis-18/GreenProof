@@ -1,7 +1,8 @@
 // Submits the photos in seed/photos/ through the real submit API, so every seeded
 // action carries a real score (ticket C5).
 // Usage: pnpm seed      (reads PUBLIC_BASE_URL and VENUE_QR_TOKEN from .env.local)
-// File names decide the action type: bike*.jpg is "Cycled to TechX", anything else is "Tree planted".
+// File names decide the action type: bike*.jpg is "Cycled to TechX", plastic*.jpg is "Plastic collected",
+// anything else is "Tree planted".
 import { readdirSync, readFileSync } from "node:fs";
 import { extname } from "node:path";
 
@@ -34,12 +35,13 @@ if (photos.length === 0) {
 
 for (const [i, name] of photos.entries()) {
   const cycling = name.toLowerCase().startsWith("bike");
+  const plastic = name.toLowerCase().startsWith("plastic");
   const [latitude, longitude] = cycling ? VENUE : SITES[i % SITES.length];
   const form = new FormData();
   form.set("photo", new Blob([readFileSync(`seed/photos/${name}`)], { type: MIME[extname(name).toLowerCase()] }), name);
   form.set("groupCode", cycling ? "TECHX" : GROUP_CODES[i % GROUP_CODES.length]);
-  form.set("actionType", cycling ? "Cycled to TechX" : "Tree planted");
-  form.set("quantity", String(cycling ? 2 + (i % 5) * 1.5 : 5 + (i % 4) * 5));
+  form.set("actionType", cycling ? "Cycled to TechX" : plastic ? "Plastic collected" : "Tree planted");
+  form.set("quantity", String(cycling ? 2 + (i % 5) * 1.5 : plastic ? 10 + (i % 3) * 8 : 5 + (i % 4) * 5));
   form.set("latitude", String(latitude));
   form.set("longitude", String(longitude));
   form.set("capturedAt", new Date(Date.now() - i * 3_600_000).toISOString());

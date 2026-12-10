@@ -18,7 +18,10 @@ const env = (name: string) => {
 
 // API version 2026-12-01 returns only the title unless the wanted properties are named.
 const FIELDS = {
-  NOTION_GROUPS_DS: ["Name", "Group code", "Type", "District", "Verified actions", "Trees verified", "kg CO2e avoided", "Funder report"],
+  NOTION_GROUPS_DS: [
+    "Name", "Group code", "Type", "District", "Verified actions", "Trees verified", "Plastic collected",
+    "kg CO2e avoided", "Funder report",
+  ],
   NOTION_ACTIONS_DS: [
     "Action ID", "Group", "Action type", "Quantity", "Photo", "Latitude", "Longitude", "Captured at",
     "AI match score", "AI reason", "Duplicate flag", "Location score", "Confidence", "Status",
@@ -82,6 +85,7 @@ const toGroup = ({ id, properties: p }: PageObjectResponse): Group => ({
   district: text(p, "District"),
   verifiedActions: num(p, "Verified actions") ?? 0,
   treesVerified: num(p, "Trees verified") ?? 0,
+  plasticCollected: num(p, "Plastic collected") ?? 0,
   kgCo2eAvoided: num(p, "kg CO2e avoided") ?? 0,
   reportUrl: url(p, "Funder report"),
 });
@@ -195,20 +199,22 @@ export const notionStore: Store = {
     ]);
     const groups = groupPages.map(toGroup);
     const names = new Map(groups.map((g) => [g.id, g.name]));
-    const sum = (key: "verifiedActions" | "treesVerified" | "kgCo2eAvoided") =>
+    const sum = (key: "verifiedActions" | "treesVerified" | "plasticCollected" | "kgCo2eAvoided") =>
       groups.reduce((n, g) => n + g[key], 0);
     return {
       totals: {
         verifiedActions: sum("verifiedActions"),
         treesVerified: sum("treesVerified"),
+        plasticCollected: sum("plasticCollected"),
         kgCo2eAvoided: sum("kgCo2eAvoided"),
       },
       leaderboard: groups
-        .map(({ id, name, verifiedActions, treesVerified, kgCo2eAvoided }) => ({
+        .map(({ id, name, verifiedActions, treesVerified, plasticCollected, kgCo2eAvoided }) => ({
           groupId: id,
           name,
           verifiedActions,
           treesVerified,
+          plasticCollected,
           kgCo2eAvoided,
         }))
         .sort((a, b) => b.verifiedActions - a.verifiedActions),

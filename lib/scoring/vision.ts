@@ -10,6 +10,8 @@ export interface PhotoCheck {
 const CLAIMS: Record<ActionType, string> = {
   "Tree planted": "a tree or seedling that has been planted in the ground",
   "Cycled to TechX": "a bicycle, or a person with or riding a bicycle",
+  "Plastic collected":
+    "plastic waste such as bottles or bags that has been picked up and gathered, for example in a sack, bag, bin or a pile ready for collection",
 };
 
 export const photoPrompt = (actionType: ActionType) =>

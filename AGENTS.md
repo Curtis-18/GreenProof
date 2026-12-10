@@ -20,3 +20,5 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Notion API version is `2026-12-01`. Queries return only the title unless `filter_properties` names the properties wanted (see `FIELDS` in `lib/store/notion.ts`). Rows are queried and created with data source IDs (`NOTION_*_DS`), not database IDs.
 - `STORE=notion pnpm test` writes real rows to the Actions database with the AI reason "Store test action". Move them to the trash afterwards.
 - `/api/stats` is cached for 5 seconds in `lib/stats-cache.ts`. Call `clearStatsCache()` from there after anything that changes totals (new action, webhook event). Route files cannot export extra functions, so the cache lives in `lib/`.
+- `POST /api/actions` takes multipart form fields named `photo`, `groupCode`, `actionType`, `quantity`, `latitude`, `longitude`, `capturedAt` and optional `venueToken`. `scripts/seed.mjs` and the phone app both send these names.
+- `pnpm qr` writes the demo QR codes to `public/qr/`; `pnpm seed` submits `seed/photos/` through the submit API. Both read `.env.local`.

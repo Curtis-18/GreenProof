@@ -165,7 +165,13 @@ test("VISION_MODEL picks the provider", () => {
 test("VISION_MODEL can list fallback models", () => {
   assert.deepEqual(visionModels("gemini-3.5-flash, gemini-flash-latest"), ["gemini-3.5-flash", "gemini-flash-latest"]);
   assert.deepEqual(visionModels(""), ["claude-opus-5-5"]);
-  assert.deepEqual(visionModels(undefined), ["claude-opus-5-5"]);
+  const saved = process.env.VISION_MODEL;
+  delete process.env.VISION_MODEL;
+  try {
+    assert.deepEqual(visionModels(), ["claude-opus-5-5"]);
+  } finally {
+    if (saved !== undefined) process.env.VISION_MODEL = saved;
+  }
 });
 
 test("an overloaded model falls through to the next one", async () => {

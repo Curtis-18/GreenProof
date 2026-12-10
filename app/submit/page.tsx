@@ -1,9 +1,11 @@
-// Placeholder for ticket M2 (phone web app).
-export default function Submit() {
-  return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 p-6">
-      <h1 className="text-2xl font-semibold">Submit an action</h1>
-      <p className="text-sm text-zinc-600">Phone app placeholder. Group code, camera and GPS arrive with ticket M2.</p>
-    </main>
-  );
+import type { Metadata } from "next";
+import SubmitClient from "./submit-client";
+
+export const metadata: Metadata = { title: "Submit an action · GreenProof" };
+
+// /submit?venue=TOKEN comes from the venue QR code: it preselects Cycled to TechX and sends the token.
+export default async function Submit({ searchParams }: PageProps<"/submit">) {
+  const { venue } = await searchParams;
+  const venueToken = typeof venue === "string" && venue.trim() !== "" ? venue.trim() : null;
+  return <SubmitClient venueToken={venueToken} />;
 }

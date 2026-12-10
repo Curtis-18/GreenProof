@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GreenProof build plan</title>
+<style>
+  @page { size: Letter; margin: 20mm 19mm 20mm 19mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Inter", "Liberation Sans", Arial, sans-serif; font-size: 10.6pt; line-height: 1.5; color: #1f1f1f; margin: 0; }
+  h1 { font-family: "Noto Serif", "Liberation Serif", serif; font-weight: 400; font-size: 25pt; margin: 0 0 6pt; }
+  h2 { font-family: "Noto Serif", "Liberation Serif", serif; font-weight: 400; font-size: 16.5pt; margin: 24pt 0 6pt; break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 16pt 0 4pt; break-after: avoid; }
+  p { margin: 0 0 7pt; }
+  .lead { font-weight: 600; }
+  .chips span { display: inline-block; background: #f1f1ef; border-radius: 4px; padding: 1pt 6pt; font-size: 9pt; color: #555; margin-right: 4pt; }
+  .chips { margin-bottom: 14pt; }
+  ul, ol { margin: 0 0 8pt; padding-left: 18pt; }
+  li { margin-bottom: 3pt; }
+  table { width: 100%; border-collapse: collapse; margin: 8pt 0 12pt; font-size: 9.6pt; }
+  th { background: #f4f4f2; text-align: left; font-weight: 500; color: #555; }
+  th, td { border: 1px solid #dcdcd8; padding: 5pt 7pt; vertical-align: top; }
+  tr { break-inside: avoid; }
+  code { font-family: "Liberation Mono", monospace; font-size: 8.8pt; background: #f4f4f2; padding: 0.5pt 3pt; border-radius: 3px; }
+  pre { font-family: "Liberation Mono", monospace; font-size: 8.4pt; line-height: 1.45; background: #f7f7f5; border: 1px solid #e3e3df; border-radius: 5px; padding: 7pt 9pt; margin: 6pt 0 10pt; white-space: pre-wrap; break-inside: avoid; }
+  .prompt { border-left: 3px solid #2f6fd0; background: #f3f7fd; border-radius: 0 5px 5px 0; padding: 6pt 9pt; margin: 6pt 0 10pt; font-size: 9.6pt; break-inside: avoid; }
+  .prompt b { color: #2f6fd0; font-weight: 600; }
+  .done { font-size: 9.8pt; margin: 2pt 0 8pt; }
+  .done b { color: #23764a; }
+  .caption { font-size: 8.8pt; color: #777; margin: 2pt 0 10pt; }
+  .fig { border: 1px solid #e3e3df; border-radius: 6px; padding: 10pt 10pt 8pt; margin: 8pt 0 4pt; break-inside: avoid; }
+  .fig-title { font-weight: 600; font-size: 9.6pt; margin-bottom: 8pt; }
+  .lanes { display: grid; grid-template-columns: 52pt repeat(5, 1fr); gap: 5pt; font-size: 8.3pt; line-height: 1.3; }
+  .lanes .hd { color: #777; text-align: center; padding-bottom: 2pt; }
+  .lanes .who { font-weight: 600; align-self: center; font-size: 9pt; }
+  .lanes .box { border: 1px solid #bdbdb8; border-radius: 5px; padding: 5pt 6pt; background: #fff; min-height: 38pt; }
+  .lanes .both { grid-column: span 1; background: #f4f4f2; }
+  .lanes .m { background: #eaf2fd; border-color: #2f6fd0; }
+  .lanes .cp { color: #23764a; text-align: center; font-size: 8pt; }
+  .keep { break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<h1>GreenProof build plan</h1>
+<div class="chips"><span>Dec 10, 2026</span><span>Curtis and Micheal</span><span>Companion to the project brief</span></div>
+
+<h2>Goal for today</h2>
+<p class="lead">By 22:00 tonight, the full loop from the brief runs on a public HTTPS address: a phone submits an action, it is scored, it lands in Notion, a reviewer approves it, and the public counter moves.</p>
+<p>The hackathon is tomorrow, Friday 11 December, at Makerere CoCIS Block A (Level 4 conference room). Micheal presents alone; Curtis is at work and reachable by phone only. Winners are announced at D-Day on Saturday 12 December. We compete in both tracks: Best Project Built with Devin and Best Use of the Notion API.</p>
+<p>The what and why are in the project brief. This document covers who builds which part, in what order, and how the parts fit together.</p>
+
+<h2>How the work is split</h2>
+<p>Micheal owns everything a judge touches on stage, because he has to operate and explain it tomorrow. Curtis owns the Notion ledger underneath and the public dashboard, which must exist before anything else can be tested.</p>
+
+<div class="fig">
+  <div class="fig-title">Two lanes meet at four checkpoints</div>
+  <div class="lanes">
+    <div></div>
+    <div class="hd">11:00–11:30</div><div class="hd">11:30–13:30</div><div class="hd">13:30–16:00</div><div class="hd">16:00–18:30</div><div class="hd">18:30–21:00</div>
+    <div class="who">Curtis</div>
+    <div class="box both">Kickoff call, repo pushed</div>
+    <div class="box">C2 Notion workspace</div>
+    <div class="box">C3 Notion data layer</div>
+    <div class="box">C4 Public dashboard</div>
+    <div class="box">C5 Seed data<br>C6 QR codes</div>
+    <div class="who">Micheal</div>
+    <div class="box both">Kickoff call, keys ready</div>
+    <div class="box m">M1 Submit API and scoring</div>
+    <div class="box m">M2 Phone web app</div>
+    <div class="box m">M3 Deploy<br>M4 Webhook</div>
+    <div class="box m">M5 Funder report<br>M6 Devin onboarding</div>
+    <div></div>
+    <div class="cp"></div>
+    <div class="cp">13:30 · Notion rolls up</div>
+    <div class="cp">16:00 · phone to Notion</div>
+    <div class="cp">18:30 · approve moves counter</div>
+    <div class="cp">21:00 · rehearsal, both</div>
+  </div>
+</div>
+<p class="caption">build day · times are East Africa Time; if a block overruns, the checkpoint moves but the order does not</p>
+
+<table>
+  <tr><th style="width:9%">Task</th><th style="width:37%">Deliverable</th><th style="width:12%">Owner</th><th>Done when</th></tr>
+  <tr><td>C1</td><td>GitHub repo and project scaffold</td><td>Curtis</td><td>Micheal has cloned it and <code>pnpm dev</code> runs</td></tr>
+  <tr><td>C2</td><td>Notion workspace: databases, relations, rollups, review view, integration</td><td>Curtis</td><td>A hand-entered action rolls up to its group</td></tr>
+  <tr><td>C3</td><td>Notion data layer (<code>lib/store</code>)</td><td>Curtis</td><td><code>STORE=notion</code> passes the same tests as the mock</td></tr>
+  <tr><td>C4</td><td>Public dashboard: counter, map, leaderboard</td><td>Curtis</td><td>The home page shows live Notion totals</td></tr>
+  <tr><td>C5</td><td>Emission factor, seed data</td><td>Curtis</td><td>The dashboard looks full before any judge submits</td></tr>
+  <tr><td>C6</td><td>QR codes for the slide and the venue</td><td>Curtis</td><td>Both codes scan to the live address</td></tr>
+  <tr><td>M1</td><td>Submit API, photo storage, AI, duplicate and location scoring</td><td>Micheal</td><td>A test photo returns a score and a status</td></tr>
+  <tr><td>M2</td><td>Phone web app: group code, action type, camera, GPS, venue check-in</td><td>Micheal</td><td>A phone submits end to end</td></tr>
+  <tr><td>M3</td><td>Deployment on a public HTTPS address</td><td>Micheal</td><td>The app opens on mobile data</td></tr>
+  <tr><td>M4</td><td>Notion webhook handler</td><td>Micheal</td><td>Approving in Notion moves the counter</td></tr>
+  <tr><td>M5</td><td>Funder report generator</td><td>Micheal</td><td>One group has a generated report page</td></tr>
+  <tr><td>M6</td><td>Devin partner onboarding flow</td><td>Micheal</td><td>One sample spreadsheet has an importer pull request</td></tr>
+  <tr><td>M7</td><td>Rehearsal, backup recording, slides</td><td>Micheal, with Curtis</td><td>Two clean runs under 3 minutes</td></tr>
+</table>
+
+<h2>Settle these on the kickoff call</h2>
+<p>Each of these blocks a task. Decide them in the first 30 minutes and write the answers in the team chat.</p>
+<table>
+  <tr><th style="width:36%">Question</th><th style="width:14%">Who answers</th><th>Default if nobody objects</th></tr>
+  <tr><td>What time is the pitch tomorrow, and how long is each slot?</td><td>Micheal</td><td>Ask the organisers today. The brief assumes 3 minutes.</td></tr>
+  <tr><td>Where do we host?</td><td>Both</td><td>The Hetzner VPS from the brief if one of us has access now. Otherwise a Cloudflare Tunnel from Micheal's laptop.</td></tr>
+  <tr><td>Which vision model?</td><td>Micheal</td><td>Whichever one Micheal already holds a working key for.</td></tr>
+  <tr><td>Do we have Devin API access and credits?</td><td>Micheal</td><td>If not, M6 shows a pull request from an ordinary Devin session.</td></tr>
+  <tr><td>Whose Notion workspace?</td><td>Curtis</td><td>Curtis creates it and invites Micheal as a full member, so Micheal can approve actions on stage.</td></tr>
+</table>
+
+<h2>The contract between the two lanes</h2>
+<p>Both lanes build against the files and names below from the first minute. Change one only after telling the other person.</p>
+
+<h3>Stack</h3>
+<p>As in the brief: one Next.js project in TypeScript, managed with pnpm, with API routes as the backend, PostgreSQL for photo hashes, Leaflet for the map and the Notion API as the record store.</p>
+
+<h3>Who owns which files</h3>
+<table>
+  <tr><th style="width:42%">Path</th><th style="width:12%">Owner</th><th>Purpose</th></tr>
+  <tr><td><code>lib/types.ts</code></td><td>Shared</td><td>Action, Group, Stats types. Scaffolded in C1.</td></tr>
+  <tr><td><code>lib/store/index.ts</code>, <code>mock.ts</code></td><td>Shared</td><td>The store interface and an in-memory version. Scaffolded in C1.</td></tr>
+  <tr><td><code>lib/store/notion.ts</code></td><td>Curtis</td><td>The real store on the Notion API.</td></tr>
+  <tr><td><code>app/page.tsx</code>, <code>app/api/stats/</code></td><td>Curtis</td><td>Dashboard and its data.</td></tr>
+  <tr><td><code>scripts/seed.ts</code>, <code>scripts/qr.ts</code></td><td>Curtis</td><td>Seed data and QR codes.</td></tr>
+  <tr><td><code>lib/scoring/</code>, <code>app/api/actions/</code></td><td>Micheal</td><td>The three checks, the confidence score, the submit route.</td></tr>
+  <tr><td><code>app/submit/</code></td><td>Micheal</td><td>Phone web app.</td></tr>
+  <tr><td><code>app/api/notion/webhook/</code></td><td>Micheal</td><td>Reviewer decisions from Notion.</td></tr>
+  <tr><td><code>lib/report.ts</code>, <code>app/api/reports/</code></td><td>Micheal</td><td>Funder report pages.</td></tr>
+  <tr><td><code>lib/devin.ts</code>, <code>app/api/onboarding/</code></td><td>Micheal</td><td>Partner onboarding.</td></tr>
+</table>
+
+<h3>Store interface</h3>
+<p>Micheal's code calls only these functions and never calls Notion directly for actions. Until C3 is merged, <code>STORE=mock</code> serves the same functions from memory, so nobody waits.</p>
+<pre>getGroupByCode(code)        → Group | null
+createAction(newAction)     → Action        // assigns the ID, e.g. GP-0042
+getAction(pageId)           → Action | null // used by the webhook
+listActions()               → Action[]
+getStats()                  → Stats         // totals, leaderboard, map points
+getFactor(name)             → EmissionFactor</pre>
+
+<h3>Routes</h3>
+<table>
+  <tr><th style="width:36%">Route</th><th style="width:12%">Owner</th><th>Behaviour</th></tr>
+  <tr><td><code>GET /</code></td><td>Curtis</td><td>Public dashboard. Polls <code>/api/stats</code> every 5 seconds.</td></tr>
+  <tr><td><code>GET /api/stats</code></td><td>Curtis</td><td>Returns <code>getStats()</code>, cached for 5 seconds.</td></tr>
+  <tr><td><code>GET /submit</code></td><td>Micheal</td><td>Phone app. <code>?venue=TOKEN</code> marks a valid venue check-in.</td></tr>
+  <tr><td><code>POST /api/actions</code></td><td>Micheal</td><td>Takes the photo and fields, scores, calls <code>createAction</code>, returns score, status and reason.</td></tr>
+  <tr><td><code>POST /api/notion/webhook</code></td><td>Micheal</td><td>Verifies the signature, then clears the stats cache.</td></tr>
+  <tr><td><code>POST /api/reports/[groupId]</code></td><td>Micheal</td><td>Creates or refreshes that group's report page.</td></tr>
+  <tr><td><code>POST /api/onboarding</code></td><td>Micheal</td><td>Starts a Devin session for a New partner page.</td></tr>
+</table>
+
+<h3>Environment variables</h3>
+<p>The scaffold ships <code>.env.example</code> with these names. Real values go in <code>.env.local</code>, which Git ignores. Send secrets to each other in a private message, never in the repo or a pull request.</p>
+<table>
+  <tr><th style="width:44%">Name</th><th style="width:14%">Filled by</th><th>Notes</th></tr>
+  <tr><td><code>STORE</code></td><td>Each</td><td><code>mock</code> or <code>notion</code></td></tr>
+  <tr><td><code>NOTION_TOKEN</code></td><td>Curtis</td><td>Integration secret from C2</td></tr>
+  <tr><td><code>NOTION_GROUPS_DB</code>, <code>_ACTIONS_DB</code>, <code>_REVIEWERS_DB</code>, <code>_FACTORS_DB</code>, <code>_TICKETS_DB</code></td><td>Curtis</td><td>Database IDs from C2</td></tr>
+  <tr><td><code>NOTION_REPORTS_PAGE</code></td><td>Curtis</td><td>ID of the empty "Funder reports" page</td></tr>
+  <tr><td><code>NOTION_WEBHOOK_SECRET</code></td><td>Micheal</td><td>Verification token from M4</td></tr>
+  <tr><td><code>VISION_API_KEY</code>, <code>VISION_MODEL</code></td><td>Micheal</td><td></td></tr>
+  <tr><td><code>DATABASE_URL</code></td><td>Micheal</td><td>PostgreSQL for photo hashes</td></tr>
+  <tr><td><code>DEVIN_API_KEY</code></td><td>Micheal</td><td></td></tr>
+  <tr><td><code>PUBLIC_BASE_URL</code></td><td>Micheal</td><td>The live HTTPS address, set in M3</td></tr>
+  <tr><td><code>VENUE_QR_TOKEN</code></td><td>Curtis</td><td>Any random string; it goes inside the venue QR code</td></tr>
+</table>
+
+<h2>Working with Devin and Git</h2>
+<p>The Devin track rewards using Devin as the main way to build, so every task below is a Devin session and every session leaves a trail in Notion.</p>
+<ol>
+  <li>Before starting a task, set its row in the Notion Build Tickets database to In progress.</li>
+  <li>Start a Devin session on a new branch named after the ticket, such as <code>m1-submit-api</code> or <code>c3-notion-store</code>. Paste the prompt from this document and adjust it.</li>
+  <li>Test what Devin built yourself against the task's "Done when" line.</li>
+  <li>Open a pull request into <code>main</code> with the ticket number first in the title. Paste the session link and the pull request link into the ticket and set it to PR open.</li>
+  <li>Merge your own pull request once it passes <code>pnpm build</code>. Ask the other person to review only when you changed a shared file.</li>
+  <li>Pull <code>main</code> before starting the next task.</li>
+</ol>
+<p>Never commit to <code>main</code> directly and never commit <code>.env.local</code>.</p>
+
+<h2>Micheal's tasks</h2>
+
+<h3>M1 · Submit API and scoring (11:30–13:30)</h3>
+<p><code>POST /api/actions</code> accepts a multipart form: photo, group code, action type, quantity, latitude, longitude, captured-at time and an optional venue token. It saves the photo under <code>public/uploads/</code>, runs the three checks from the brief and stores the result through <code>createAction</code>.</p>
+<ul>
+  <li><b>Photo check.</b> Ask the vision model whether the photo shows the action type. It returns a score from 0 to 1 and one sentence.</li>
+  <li><b>Duplicate check.</b> Compute a perceptual hash and compare it with every stored hash in PostgreSQL. A close match sets the duplicate flag.</li>
+  <li><b>Location check.</b> Score 0 with no GPS or outside Uganda, otherwise 1. Cycling also needs to be within 2 km of either venue: CoCIS Block A (0.33142, 32.57064) or the School of Food Science (0.33753, 32.56443). Both are in the list because the pitch is at CoCIS and D-Day is at Food Science.</li>
+  <li><b>Confidence.</b> 100 × (0.6 × AI + 0.4 × location). 80 or more is Auto-verified, otherwise Needs review.</li>
+  <li><b>Forced review.</b> A duplicate flag, or a cycling action without the correct venue token, is Needs review whatever the score.</li>
+</ul>
+<div class="prompt"><b>Prompt for Devin.</b> Implement <code>POST /api/actions</code> and <code>lib/scoring/</code> in this Next.js repo. Read <code>lib/types.ts</code> and <code>lib/store/index.ts</code> first and store results only through <code>createAction</code>. Follow the scoring rules in this section exactly [paste the five bullets]. Put the weights, threshold, venue list and radius in one config file. Add unit tests for the confidence function covering: high score, no GPS, duplicate, cycling without venue token.</div>
+<p class="done"><b>Done when:</b> a <code>curl</code> upload of a tree photo returns a confidence and status, and the same photo sent twice comes back flagged as a duplicate.</p>
+
+<h3>M2 · Phone web app (13:30–16:00)</h3>
+<p><code>/submit</code> is four screens on one page: enter the group code, pick the action type and quantity, take the photo, see the result.</p>
+<ul>
+  <li>The camera uses <code>getUserMedia</code> inside the page. There is no file picker, so gallery photos cannot be reused.</li>
+  <li>GPS is read with <code>navigator.geolocation</code> at the moment the photo is taken. If the user refuses, the action still submits and goes to review.</li>
+  <li>Opening <code>/submit?venue=TOKEN</code> preselects Cycled to TechX and sends the token with the action.</li>
+  <li>The result screen shows the confidence, the status and the AI's one-sentence reason.</li>
+</ul>
+<div class="prompt"><b>Prompt for Devin.</b> Build the mobile-first page <code>app/submit/</code> that posts to the existing <code>POST /api/actions</code>. Four steps on one page [paste the bullets]. Shrink the photo to 1280 px on the long side before upload. Large tap targets, works at 360 px wide, clear error text when camera or GPS permission is refused.</div>
+<p class="done"><b>Done when:</b> an Android phone and an iPhone each submit a photo over HTTPS and see a result within about 10 seconds. With <code>STORE=notion</code>, the action appears in Notion. That is the 16:00 checkpoint.</p>
+
+<h3>M3 · Deployment (16:00–17:00)</h3>
+<p>The camera and the Notion webhook both need a public HTTPS address, so this comes before M4. Deploy <code>main</code> to the host chosen on the kickoff call, set every environment variable there, and send <code>PUBLIC_BASE_URL</code> to Curtis, who needs it for the QR codes.</p>
+<p class="done"><b>Done when:</b> the dashboard and <code>/submit</code> open on a phone using mobile data, not Wi-Fi.</p>
+
+<h3>M4 · Notion webhook (17:00–18:30)</h3>
+<ol>
+  <li>Build the route so that it first answers Notion's one-time verification request and logs the verification token.</li>
+  <li>In the Notion integration settings, open Webhooks, add <code>PUBLIC_BASE_URL/api/notion/webhook</code>, and subscribe to page property updates. Paste the token Notion sent to finish verification, and save it as <code>NOTION_WEBHOOK_SECRET</code>.</li>
+  <li>On each event, check the <code>X-Notion-Signature</code> header against that secret, then clear the stats cache so the next dashboard poll shows the new total.</li>
+</ol>
+<div class="prompt"><b>Prompt for Devin.</b> Implement <code>POST /api/notion/webhook</code>. Read Notion's current webhook documentation first. Handle the verification request, validate <code>X-Notion-Signature</code> with <code>NOTION_WEBHOOK_SECRET</code>, and on <code>page.properties_updated</code> for a page in the Actions database, clear the cache used by <code>/api/stats</code>. Reject bad signatures with 401.</div>
+<p class="done"><b>Done when:</b> changing an action's Status to Approved in Notion raises the counter on the live dashboard without a page reload. That is the 18:30 checkpoint.</p>
+
+<h3>M5 · Funder report (18:30–19:30)</h3>
+<p><code>POST /api/reports/[groupId]</code> creates a page under "Funder reports" in Notion with the group's verified totals, a table of verified actions with photos and coordinates, and the emission factor with its source and assumption text. It then links the page in the group's Funder report property.</p>
+<div class="prompt"><b>Prompt for Devin.</b> Implement <code>lib/report.ts</code> and <code>POST /api/reports/[groupId]</code>. Create a Notion page under <code>NOTION_REPORTS_PAGE</code> with: heading and date, verified totals, one block per verified action (ID, type, quantity, photo, coordinates, confidence), and the emission factor name, value, source URL and assumption. Running it again replaces the old page.</div>
+<p class="done"><b>Done when:</b> the TechX Riders group has a report page that reads well on the projector.</p>
+
+<h3>M6 · Devin partner onboarding (19:30–21:00)</h3>
+<ol>
+  <li>Create a "New partners" database in Notion with Name, Description of existing records, Sample file, Status, Devin session and Pull request.</li>
+  <li>Add one sample partner with a small spreadsheet of past tree plantings (about 20 rows, saved as <code>samples/partner-plantings.csv</code>).</li>
+  <li><code>POST /api/onboarding</code> reads that page, starts a Devin session through the Devin API asking for an importer in <code>importers/</code> for that file format, and writes the session link back to the page.</li>
+  <li>Run it once tonight. Keep the session and the pull request open as the demo evidence.</li>
+</ol>
+<p class="done"><b>Done when:</b> the partner page links to a Devin session and a pull request containing a working importer. Run this tonight and not on stage, because a session takes minutes.</p>
+
+<h3>M7 · Rehearsal and backups (21:00–22:00, with Curtis)</h3>
+<ul>
+  <li>Run the demo script from the brief twice against the live address, timed. Curtis plays the judge with his phone.</li>
+  <li>Record one clean run as a screen capture and keep the file on the laptop, not only in the cloud.</li>
+  <li>Put the judges' QR code on the second slide, large enough to scan from the back of the room.</li>
+</ul>
+
+<h2>Curtis's tasks, step by step</h2>
+
+<h3>C1 · Repo and scaffold (before 11:30)</h3>
+<ol>
+  <li>Create an empty repository named <code>greenproof</code> on GitHub. Do not add a README or licence there.</li>
+  <li>Let Devin scaffold the project in <code>~/projects/GreenProof</code>: the Next.js app, <code>lib/types.ts</code>, the store interface with its mock, <code>.env.example</code>, and placeholder pages for <code>/</code> and <code>/submit</code>.</li>
+  <li>Run <code>pnpm dev</code> and open <code>http://localhost:3000</code>. Both placeholder pages must load.</li>
+  <li>Push to GitHub. In the repository's Settings, open Collaborators and add Micheal.</li>
+  <li>Send Micheal the repository link.</li>
+</ol>
+<p class="done"><b>Done when:</b> Micheal confirms that he cloned it and <code>pnpm dev</code> runs on his machine.</p>
+
+<h3>C2 · Notion workspace (11:30–13:30)</h3>
+<p>Do this by hand in Notion. Property names must match the brief letter for letter, because the code looks them up by name.</p>
+<ol>
+  <li>Create a page called <b>GreenProof</b>. Create everything below inside it. Invite Micheal to the workspace as a member.</li>
+  <li>Create the database <b>Emission Factors</b> with Name (title), Value (number), Unit (select: km), Source (URL), Source year (number) and Assumption (text).</li>
+  <li>Create the database <b>Reviewers</b> with Name (title) and Organisation (text). Add two rows: Curtis and Micheal.</li>
+  <li>Create the database <b>Groups</b> with Name (title), Group code (text), Type (select: NGO, School, Church, Community, Event) and District (text).</li>
+  <li>Create the database <b>Actions</b> with the properties in the first table below.</li>
+  <li>Add the helper properties to Actions from the second table below. Notion rollups cannot filter by Status, so these helpers do the filtering.</li>
+  <li>Back in Groups, add three rollups over the Actions relation, each set to Sum: <b>Verified actions</b> (of Counted), <b>Trees verified</b> (of Verified trees) and <b>kg CO2e avoided</b> (of Verified kg). Add <b>Funder report</b> as a URL property for now.</li>
+  <li>In Reviewers, add the rollup <b>Reviews done</b> over Actions reviewed, set to Count all.</li>
+  <li>In Actions, add a table view named <b>Needs review</b>: filter Status is Needs review, sort Captured at descending, show Photo, Action type, Quantity, Confidence, AI reason, Duplicate flag, Status, Reviewer and Review note. Keep the default view as <b>All actions</b>.</li>
+  <li>Create the database <b>Build Tickets</b> with Task (title), Owner (select: Devin, Curtis, Micheal), Status (select: To do, In progress, PR open, Merged), Devin session (URL) and Pull request (URL). Add one row for each task, C1 to M7.</li>
+  <li>Create an empty page called <b>Funder reports</b>.</li>
+  <li>Create the integration: open <code>notion.so/profile/integrations</code>, choose New integration, type Internal, name it GreenProof, and give it read, update and insert content. Copy the secret.</li>
+  <li>Connect it: on the GreenProof page open the ••• menu, choose Connections and add GreenProof. The pages and databases inside inherit the connection.</li>
+  <li>Collect the IDs. Open each database as a full page; the ID is the 32 characters in the address before <code>?v=</code>. Put the secret and all IDs in your <code>.env.local</code> and send them to Micheal privately.</li>
+  <li>Test by hand: add a group "TechX Riders" with code TECHX, add an action for it with Status Approved and Quantity 5, and check that the group's Verified actions shows 1.</li>
+</ol>
+
+<div class="keep">
+<p><b>Actions properties.</b> The last two are additions to the brief's schema.</p>
+<table>
+  <tr><th style="width:30%">Property</th><th style="width:26%">Type</th><th>Notes</th></tr>
+  <tr><td>Action ID</td><td>Title</td><td>The backend writes GP-0042 here</td></tr>
+  <tr><td>Group</td><td>Relation → Groups</td><td>Turn on "Show on Groups" and name it Actions</td></tr>
+  <tr><td>Action type</td><td>Select</td><td>Tree planted, Cycled to TechX</td></tr>
+  <tr><td>Quantity</td><td>Number</td><td></td></tr>
+  <tr><td>Photo</td><td>Files &amp; media</td><td></td></tr>
+  <tr><td>Latitude, Longitude</td><td>Number, two properties</td><td></td></tr>
+  <tr><td>Captured at</td><td>Date</td><td></td></tr>
+  <tr><td>AI match score, Location score, Confidence</td><td>Number, three properties</td><td></td></tr>
+  <tr><td>Duplicate flag</td><td>Checkbox</td><td></td></tr>
+  <tr><td>Status</td><td>Select</td><td>Auto-verified, Needs review, Approved, Rejected</td></tr>
+  <tr><td>Reviewer</td><td>Relation → Reviewers</td><td>Show on Reviewers as "Actions reviewed"</td></tr>
+  <tr><td>Review note</td><td>Text</td><td></td></tr>
+  <tr><td>Emission factor</td><td>Relation → Emission Factors</td><td></td></tr>
+  <tr><td>AI reason</td><td>Text</td><td>Added: the model's one sentence</td></tr>
+  <tr><td>Venue check-in</td><td>Checkbox</td><td>Added: the venue QR was scanned</td></tr>
+</table>
+</div>
+
+<div class="keep">
+<p><b>Helper properties on Actions.</b> Add them in this order, because each one uses the one before.</p>
+<table>
+  <tr><th style="width:30%">Property</th><th style="width:12%">Type</th><th>Setting or formula</th></tr>
+  <tr><td>Factor value</td><td>Rollup</td><td>Relation Emission factor, property Value, calculate Sum</td></tr>
+  <tr><td>Emissions avoided (kg CO2e)</td><td>Formula</td><td><code>prop("Quantity") * prop("Factor value")</code></td></tr>
+  <tr><td>Counted</td><td>Formula</td><td><code>if(prop("Status") == "Approved" or prop("Status") == "Auto-verified", 1, 0)</code></td></tr>
+  <tr><td>Verified trees</td><td>Formula</td><td><code>if(prop("Counted") == 1 and prop("Action type") == "Tree planted", prop("Quantity"), 0)</code></td></tr>
+  <tr><td>Verified kg</td><td>Formula</td><td><code>prop("Counted") * prop("Emissions avoided (kg CO2e)")</code></td></tr>
+</table>
+</div>
+<p class="done"><b>Done when:</b> step 15 works, and changing that action to Rejected drops the group's count back to 0. That is the 13:30 checkpoint.</p>
+
+<h3>C3 · Notion data layer (13:30–16:00)</h3>
+<ol>
+  <li>Pull <code>main</code> and start a Devin session on the branch <code>c3-notion-store</code> with the prompt below.</li>
+  <li>Set <code>STORE=notion</code> in <code>.env.local</code> and run the store tests.</li>
+  <li>Open Notion and confirm that the test action appeared in Actions with every property filled.</li>
+  <li>Open the pull request, merge it, and tell Micheal to switch to <code>STORE=notion</code>.</li>
+</ol>
+<div class="prompt"><b>Prompt for Devin.</b> Implement <code>lib/store/notion.ts</code> so that it satisfies the interface in <code>lib/store/index.ts</code>, using the official Notion SDK and the database IDs in <code>.env.local</code>. Check Notion's current API documentation first, because recent API versions query data sources instead of databases. Property names are in <code>docs/build-plan.pdf</code>, section C2. <code>createAction</code> sets the title to the next GP number, links the group, attaches the photo as an external file URL, and links the "Average car, per km" factor for cycling actions. <code>getStats</code> reads the Groups rollups for totals and the leaderboard, and verified actions for map points. Run the existing store tests against both the mock and Notion.</div>
+<p class="done"><b>Done when:</b> the tests pass with <code>STORE=notion</code>, and Micheal's phone submission appears in Notion.</p>
+
+<h3>C4 · Public dashboard (16:00–18:30)</h3>
+<ol>
+  <li>Start a Devin session on the branch <code>c4-dashboard</code> with the prompt below.</li>
+  <li>Open <code>http://localhost:3000</code> on your laptop and on your phone, and compare the numbers with the Groups database in Notion.</li>
+  <li>Approve an action in Notion and watch the counter change within 10 seconds.</li>
+  <li>Merge, then ask Micheal to redeploy.</li>
+</ol>
+<div class="prompt"><b>Prompt for Devin.</b> Build the public dashboard at <code>app/page.tsx</code> and <code>GET /api/stats</code>. The route returns <code>getStats()</code> with a 5-second in-memory cache and exports a function that clears it. The page polls every 5 seconds and shows: three large counters (verified actions, trees verified, kg CO2e avoided), a Leaflet map on OpenStreetMap tiles with a marker per verified action, and a leaderboard of groups by verified actions. Under the CO2 counter, show the emission factor's assumption text and source. It must read clearly on a projector and on a phone.</div>
+<p class="done"><b>Done when:</b> the home page matches Notion's totals. Together with M4, that is the 18:30 checkpoint.</p>
+
+<h3>C5 · Emission factor and seed data (18:30–20:00)</h3>
+<ol>
+  <li>Open the UK Government conversion factors collection at <code>gov.uk/government/collections/government-conversion-factors-for-company-reporting</code> and download the 2026 spreadsheet.</li>
+  <li>Find the passenger vehicles sheet and the row for an average car with unknown fuel, in kg CO2e per km. Copy that number. Do not type a figure from memory or from any other site.</li>
+  <li>In Emission Factors, add the row "Average car, per km" with that Value, Unit km, the spreadsheet's address as Source, Source year 2026, and the Assumption text from the brief.</li>
+  <li>Add two more groups by hand: "Kyebando Youth Greeners" (code KYG, Community, Kampala) and one school group of your choice.</li>
+  <li>Take 8 to 10 real photos of trees or seedlings and a bicycle with your phone, and put them in <code>seed/photos/</code>.</li>
+  <li>Have Devin write <code>scripts/seed.ts</code>, which submits those photos through the real <code>POST /api/actions</code> with coordinates around Kampala, so that every seeded action carries a real score.</li>
+  <li>Run it against the live address. Approve some of the Needs review actions in Notion and leave three or four in the queue for Micheal to approve on stage.</li>
+</ol>
+<p class="done"><b>Done when:</b> the dashboard shows non-zero counters, markers on the map and three groups on the leaderboard.</p>
+
+<h3>C6 · QR codes (20:00–21:00)</h3>
+<ol>
+  <li>Get <code>PUBLIC_BASE_URL</code> from Micheal and pick a random value for <code>VENUE_QR_TOKEN</code>. Send the token to Micheal for the server's environment.</li>
+  <li>Have Devin write <code>scripts/qr.ts</code>, which writes two PNG files to <code>public/qr/</code>: <code>app.png</code> for <code>PUBLIC_BASE_URL/submit</code> and <code>venue.png</code> for <code>PUBLIC_BASE_URL/submit?venue=TOKEN</code>.</li>
+  <li>Scan both with your phone. The venue code must open the app with Cycled to TechX already selected.</li>
+  <li>Send both files to Micheal. The venue code is the one that goes on the slide for the judges, because their trip needs the venue check-in to auto-verify.</li>
+</ol>
+<p class="done"><b>Done when:</b> a submission through the venue code is Auto-verified and one through the app code goes to review.</p>
+
+<h2>Demo day checklist for Micheal</h2>
+<p>The 3-minute script is in the brief. This list is what to check before it.</p>
+<div class="keep">
+<h3>Before leaving for the venue</h3>
+<ul>
+  <li>The live address opens on mobile data.</li>
+  <li>Submit one cycling action through the venue QR code and approve one action in Notion. The counter moves both times.</li>
+  <li>Three or four actions are waiting in Needs review.</li>
+  <li>The backup recording plays from the laptop with Wi-Fi turned off.</li>
+  <li>The phone hotspot works with the laptop.</li>
+</ul>
+</div>
+<div class="keep">
+<h3>Tabs open, in this order</h3>
+<ol>
+  <li>Slides, with the QR code on slide 2</li>
+  <li>Public dashboard</li>
+  <li>Notion: Actions, Needs review view</li>
+  <li>Notion: the TechX Riders funder report</li>
+  <li>Notion: the New partner page, then the Devin pull request on GitHub</li>
+  <li>Notion: Build Tickets board</li>
+</ol>
+</div>
+<div class="keep">
+<h3>If something fails on stage</h3>
+<table>
+  <tr><th style="width:38%">Problem</th><th>What to do</th></tr>
+  <tr><td>Venue Wi-Fi drops</td><td>Switch the laptop to the phone hotspot and carry on.</td></tr>
+  <tr><td>The counter does not move after approving</td><td>Wait 10 seconds for the poll, then reload the dashboard once.</td></tr>
+  <tr><td>A judge's photo gets a low score</td><td>Say that low scores go to a person, and approve it in Notion. This is step 3 of the script.</td></tr>
+  <tr><td>The app is unreachable</td><td>Play the backup recording and narrate over it.</td></tr>
+</table>
+</div>
+
+</body>
+</html>
